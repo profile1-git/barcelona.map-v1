@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>바르셀로나 손그림 지도</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #faf8f3;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 12px 40px;
+  }
+  .page { width: 100%; max-width: 480px; }
+
+/* 제목 */
+.title-area { text-align: center; margin-bottom: 14px; }
+.title-area h1 { font-size: 19px; font-weight: 400; color: #3a2e1e; letter-spacing: 0.02em; }
+.title-area p { font-size: 11px; color: #9a8a72; margin-top: 4px; font-style: italic; }
+.title-line { width: 60px; height: 1px; background: #c8b99a; margin: 8px auto 0; }
+
+/* 지도 캔버스 */
+.map-wrap {
+position: relative;
+width: 100%;
+padding-bottom: 118%; /* 세로 비율 */
+border: 1.5px solid #d6c9b0;
+border-radius: 12px;
+background: #fdf9f0;
+overflow: hidden;
+margin-bottom: 16px;
+}
+.map-wrap svg {
+position: absolute;
+top: 0; left: 0;
+width: 100%; height: 100%;
+}
+
+/* 범례 */
+.legend {
+display: flex;
+flex-wrap: wrap;
+gap: 8px 14px;
+padding: 10px 14px;
+background: #fdf9f0;
+border: 1px solid #d6c9b0;
+border-radius: 10px;
+margin-bottom: 14px;
+}
+.leg-item { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: #6a5a42; font-family: -apple-system, sans-serif; }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid; }
+
+/* 거리 카드 */
+.dist-section { margin-bottom: 6px; }
+.dist-title { font-size: 11px; color: #9a8a72; font-family: -apple-system, sans-serif; margin-bottom: 6px; padding-left: 2px; font-style: italic; }
+.dist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.dist-card {
+background: #fdf9f0;
+border: 1px solid #d6c9b0;
+border-radius: 8px;
+padding: 8px 10px;
+font-family: -apple-system, sans-serif;
+}
+.dist-card .route { font-size: 10px; color: #9a8a72; margin-bottom: 3px; }
+.dist-card .km { font-size: 14px; font-weight: 600; color: #3a2e1e; }
+.dist-card .walk { font-size: 10px; color: #b0956a; margin-top: 1px; }
+
+.note { font-size: 10px; color: #b0a090; text-align: center; font-style: italic; font-family: -apple-system, sans-serif; margin-top: 8px; }
+</style>
+
+</head>
+<body>
+<div class="page">
+
+  <div class="title-area">
+    <h1>Barcelona</h1>
+    <p>바르셀로나 · 방문 예정 장소</p>
+    <div class="title-line"></div>
+  </div>
+
+  <!-- 손그림 지도 SVG -->
+
+  <!-- 
+    실제 좌표 기준 (노션 데이터):
+    숙소(고딕지구): 41.38273, 2.17121
+    구엘 공원:      41.41331, 2.15312
+    사그라다 파밀리아: 41.40319, 2.17485
+    까사 밀라:      41.39522, 2.16190
+    까사 바트요:    41.39170, 2.16492
+    
+    SVG 좌표 변환 (viewBox 0 0 400 470):
+    경도 2.14~2.19 → x: 20~380 (span 0.05 → 360px)
+    위도 41.375~41.420 → y: 430~40 (span 0.045 → 390px, 위아래 반전)
+    
+    x = (lon - 2.14) / 0.05 * 360 + 20
+    y = 430 - (lat - 41.375) / 0.045 * 390
+    
+    숙소:   x=(2.17121-2.14)/0.05*360+20 = 243, y=430-(41.38273-41.375)/0.045*390 = 430-63 = 367
+    구엘:   x=(2.15312-2.14)/0.05*360+20 = 114, y=430-(41.41331-41.375)/0.045*390 = 430-332 = 98
+    사파:   x=(2.17485-2.14)/0.05*360+20 = 269, y=430-(41.40319-41.375)/0.045*390 = 430-246 = 184
+    까사밀라: x=(2.16190-2.14)/0.05*360+20 = 175, y=430-(41.39522-41.375)/0.045*390 = 430-173 = 257
+    까사바트요: x=(2.16492-2.14)/0.05*360+20 = 197, y=430-(41.39170-41.375)/0.045*390 = 430-144 = 286
+  -->
+
+  <div class="map-wrap">
+    <svg viewBox="0 0 400 470" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M2 2L8 5L2 8" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+```
+  <!-- 배경 종이 질감 느낌 선들 -->
+  <g opacity="0.06" stroke="#8B7355" stroke-width="0.6" fill="none">
+    <line x1="20" y1="80"  x2="380" y2="80"/>
+    <line x1="20" y1="150" x2="380" y2="150"/>
+    <line x1="20" y1="220" x2="380" y2="220"/>
+    <line x1="20" y1="290" x2="380" y2="290"/>
+    <line x1="20" y1="360" x2="380" y2="360"/>
+    <line x1="20" y1="430" x2="380" y2="430"/>
+    <line x1="80"  y1="20" x2="80"  y2="450"/>
+    <line x1="150" y1="20" x2="150" y2="450"/>
+    <line x1="220" y1="20" x2="220" y2="450"/>
+    <line x1="290" y1="20" x2="290" y2="450"/>
+    <line x1="360" y1="20" x2="360" y2="450"/>
+  </g>
+
+  <!-- 지중해 (남쪽) -->
+  <path d="M20 440 Q100 430 200 438 Q300 446 380 435" fill="none" stroke="#9FE1CB" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+  <path d="M20 448 Q100 440 200 446 Q300 454 380 444" fill="none" stroke="#5DCAA5" stroke-width="2" opacity="0.3"/>
+  <text x="30" y="462" font-family="Georgia, serif" font-size="10" fill="#0F6E56" opacity="0.6" font-style="italic">Mar Mediterrània ↓</text>
+
+  <!-- 파세이그 데 그라시아 (Pg. de Gràcia) - 주요 대로 -->
+  <line x1="190" y1="30" x2="190" y2="420" stroke="#e8c8a0" stroke-width="3" opacity="0.5"/>
+  <text x="194" y="44" font-family="Georgia, serif" font-size="8.5" fill="#b08850" opacity="0.75" font-style="italic">Pg. de Gràcia</text>
+
+  <!-- 에이샴플레 격자 (살짝) -->
+  <g opacity="0.1" stroke="#9b8060" stroke-width="1" fill="none">
+    <line x1="20" y1="180" x2="380" y2="180"/>
+    <line x1="20" y1="250" x2="380" y2="250"/>
+    <line x1="20" y1="320" x2="380" y2="320"/>
+    <line x1="130" y1="160" x2="130" y2="420"/>
+    <line x1="250" y1="160" x2="250" y2="420"/>
+    <line x1="320" y1="160" x2="320" y2="420"/>
+  </g>
+
+  <!-- 나침반 -->
+  <g transform="translate(352, 52)">
+    <circle r="22" fill="#fdf9f0" stroke="#c8b99a" stroke-width="1"/>
+    <text x="0" y="-7" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#6a5a42" font-weight="bold">N</text>
+    <line x1="0" y1="-4" x2="0" y2="11" stroke="#6a5a42" stroke-width="1"/>
+    <polygon points="0,-4 -2.5,4 0,2.5 2.5,4" fill="#3a2e1e"/>
+    <text x="0" y="19" text-anchor="middle" font-family="Georgia, serif" font-size="7.5" fill="#c8b99a">S</text>
+  </g>
+
+  <!-- ===== 이동 경로 점선 ===== -->
+
+  <!-- 숙소 → 구엘 공원 -->
+  <path d="M 243 360 Q 180 280 114 105" fill="none" stroke="#7BAD5E" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr)" opacity="0.65"/>
+
+  <!-- 구엘 공원 → 사그라다 파밀리아 -->
+  <path d="M 125 98 Q 200 120 262 178" fill="none" stroke="#C07840" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr)" opacity="0.65"/>
+
+  <!-- 사그라다 파밀리아 → 까사 밀라 -->
+  <path d="M 262 190 Q 230 218 182 252" fill="none" stroke="#C07840" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr)" opacity="0.65"/>
+
+  <!-- 까사 밀라 → 까사 바트요 -->
+  <line x1="181" y1="263" x2="196" y2="280" stroke="#C07840" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arr)" opacity="0.65"/>
+
+  <!-- 까사 바트요 → 숙소 -->
+  <path d="M 198 292 Q 220 330 240 355" fill="none" stroke="#9a8a72" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arr)" opacity="0.5"/>
+
+  <!-- ===== 거리 표시 (경로 중간) ===== -->
+  <!-- 숙소↔구엘 2.3km -->
+  <rect x="138" y="218" width="46" height="16" rx="8" fill="#fdf9f0" stroke="#c8b99a" stroke-width="0.8" opacity="0.92"/>
+  <text x="161" y="229" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#6a5a42" font-weight="600">2.3 km</text>
+
+  <!-- 구엘↔사파 2.7km -->
+  <rect x="196" y="132" width="46" height="16" rx="8" fill="#fdf9f0" stroke="#c8b99a" stroke-width="0.8" opacity="0.92"/>
+  <text x="219" y="143" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#6a5a42" font-weight="600">2.7 km</text>
+
+  <!-- 사파↔까사밀라 0.9km -->
+  <rect x="205" y="218" width="46" height="16" rx="8" fill="#fdf9f0" stroke="#c8b99a" stroke-width="0.8" opacity="0.92"/>
+  <text x="228" y="229" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#6a5a42" font-weight="600">0.9 km</text>
+
+  <!-- 까사밀라↔까사바트요 0.4km -->
+  <rect x="144" y="268" width="46" height="16" rx="8" fill="#fdf9f0" stroke="#c8b99a" stroke-width="0.8" opacity="0.92"/>
+  <text x="167" y="279" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#6a5a42" font-weight="600">0.4 km</text>
+
+  <!-- 까사바트요↔숙소 0.9km -->
+  <rect x="212" y="323" width="46" height="16" rx="8" fill="#fdf9f0" stroke="#c8b99a" stroke-width="0.8" opacity="0.92"/>
+  <text x="235" y="334" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#6a5a42" font-weight="600">0.9 km</text>
+
+  <!-- ===== 장소 핀들 ===== -->
+
+  <!-- 1. 구엘 공원 (114, 98) — 초록 -->
+  <g>
+    <ellipse cx="114" cy="96" rx="36" ry="27" fill="#EAF3DE" stroke="#7BAD5E" stroke-width="1.5"/>
+    <text x="114" y="101" text-anchor="middle" font-size="18">🦎</text>
+  </g>
+  <text x="114" y="134" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#27500A" font-style="italic">구엘 공원</text>
+  <text x="114" y="147" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#7BAD5E">9/20 오후</text>
+
+  <!-- 2. 사그라다 파밀리아 (269, 184) — 핑크 -->
+  <g>
+    <ellipse cx="300" cy="182" rx="38" ry="28" fill="#FBEAF0" stroke="#B85578" stroke-width="1.5"/>
+    <text x="300" y="188" text-anchor="middle" font-size="19">⛪</text>
+  </g>
+  <text x="300" y="220" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#72243E" font-style="italic">사그라다</text>
+  <text x="300" y="232" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#72243E" font-style="italic">파밀리아</text>
+  <text x="300" y="244" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#B85578">9/23 오전</text>
+  <!-- 예약필수 배지 -->
+  <rect x="265" y="248" width="70" height="14" rx="7" fill="#F4C0D1" opacity="0.85"/>
+  <text x="300" y="258" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="8.5" fill="#72243E" font-weight="600">📌 예매 필수</text>
+
+  <!-- 3. 까사 밀라 (175, 257) — 주황 -->
+  <g>
+    <ellipse cx="155" cy="256" rx="33" ry="25" fill="#FAECE7" stroke="#C07840" stroke-width="1.5"/>
+    <text x="155" y="262" text-anchor="middle" font-size="17">🏛️</text>
+  </g>
+  <text x="118" y="290" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#7A3C18" font-style="italic">까사 밀라</text>
+  <text x="118" y="302" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#C07840">9/22 저녁</text>
+
+  <!-- 4. 까사 바트요 (197, 286) — 주황 -->
+  <g>
+    <ellipse cx="228" cy="290" rx="33" ry="25" fill="#FAECE7" stroke="#C07840" stroke-width="1.5"/>
+    <text x="228" y="296" text-anchor="middle" font-size="17">🐲</text>
+  </g>
+  <text x="265" y="322" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#7A3C18" font-style="italic">까사 바트요</text>
+  <text x="265" y="334" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#C07840">9/22 저녁</text>
+
+  <!-- 5. 숙소 (243, 367) — 보라/홈 -->
+  <g>
+    <ellipse cx="243" cy="367" rx="33" ry="25" fill="#EEEDFE" stroke="#7F77DD" stroke-width="1.5"/>
+    <text x="243" y="373" text-anchor="middle" font-size="17">🏠</text>
+  </g>
+  <text x="243" y="403" text-anchor="middle" font-family="Georgia, serif" font-size="10.5" fill="#3C3489" font-style="italic">숙소</text>
+  <text x="243" y="415" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#7F77DD">요즘사람들</text>
+  <text x="243" y="426" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="8.5" fill="#9a9a9a">고딕 지구</text>
+
+  <!-- 번호 뱃지 -->
+  <circle cx="90" cy="76" r="9" fill="#7BAD5E"/>
+  <text x="90" y="80" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="white" font-weight="700">1</text>
+
+  <circle cx="277" cy="163" r="9" fill="#B85578"/>
+  <text x="277" y="167" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="white" font-weight="700">2</text>
+
+  <circle cx="132" cy="238" r="9" fill="#C07840"/>
+  <text x="132" y="242" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="white" font-weight="700">3</text>
+
+  <circle cx="204" cy="270" r="9" fill="#C07840"/>
+  <text x="204" y="274" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="white" font-weight="700">4</text>
+
+  <circle cx="220" cy="348" r="9" fill="#7F77DD"/>
+  <text x="220" y="352" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="white" font-weight="700">H</text>
+
+</svg>
+```
+
+  </div>
+
+  <!-- 범례 -->
+
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:#EAF3DE;border-color:#7BAD5E"></div>① 구엘 공원</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#FBEAF0;border-color:#B85578"></div>② 사그라다 파밀리아</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#FAECE7;border-color:#C07840"></div>③ 까사 밀라</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#FAECE7;border-color:#C07840"></div>④ 까사 바트요</div>
+    <div class="leg-item"><div class="leg-dot" style="background:#EEEDFE;border-color:#7F77DD"></div>H 숙소 (고딕 지구)</div>
+  </div>
+
+  <!-- 거리 카드 -->
+
+  <div class="dist-section">
+    <div class="dist-title">주요 구간 거리</div>
+    <div class="dist-grid">
+      <div class="dist-card">
+        <div class="route">숙소 → 구엘 공원</div>
+        <div class="km">2.3 km</div>
+        <div class="walk">🚌 버스 약 25분</div>
+      </div>
+      <div class="dist-card">
+        <div class="route">구엘 공원 → 사그라다</div>
+        <div class="km">2.7 km</div>
+        <div class="walk">🚶 도보 약 34분</div>
+      </div>
+      <div class="dist-card">
+        <div class="route">사그라다 → 까사 밀라</div>
+        <div class="km">0.9 km</div>
+        <div class="walk">🚶 도보 약 11분</div>
+      </div>
+      <div class="dist-card">
+        <div class="route">까사 밀라 → 까사 바트요</div>
+        <div class="km">0.4 km</div>
+        <div class="walk">🚶 도보 약 5분</div>
+      </div>
+      <div class="dist-card">
+        <div class="route">까사 바트요 → 숙소</div>
+        <div class="km">0.9 km</div>
+        <div class="walk">🚶 도보 약 11분</div>
+      </div>
+      <div class="dist-card">
+        <div class="route">숙소 → 사그라다</div>
+        <div class="km">1.8 km</div>
+        <div class="walk">🚶 도보 약 22분</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">좌표 출처: Notion 여행 DB · 거리는 직선 기준 (실제 도보는 ×1.3 내외)</p>
+
+</div>
+</body>
+</html>
